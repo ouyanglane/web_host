@@ -1,0 +1,177 @@
+## Can you demonstrate the flood fill traversal path? Save the code as 'a.html' and open it in your browser. Click on the grid so that the numbers appear in the correct order to show your path. Finally, screenshot the result and post it to the Discourse forum.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DFS Grid Checker</title>
+<style>
+  body { font-family: Arial; text-align: center; }
+
+  .container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(6, 60px);
+    gap: 4px;
+    margin: 20px 0;
+  }
+
+  .cell {
+    width: 60px; height: 60px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid #ccc;
+    cursor: pointer;
+    font-size: 18px;
+  }
+
+  .blocked { background: #333; cursor: not-allowed; }
+  .visited { background: #ffeb3b; }
+  .wrong { background: #f44336; color: white; }
+
+  button {
+    padding: 10px 20px;
+    font-size: 16px;
+    margin: 5px;
+  }
+
+
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2> Floodfill Order Checker </h2>
+  (Starting from the top-left corner, the search direction order is Up → Right → Down → Left.)
+
+  <div class="grid" id="grid"></div>
+
+  <div>
+    <button onclick="checkDFS()">Check</button>
+    <button onclick="resetGrid()">Reset</button>
+  </div>
+
+  <p id="result"></p>
+</div>
+
+<script>
+const rows = 5, cols = 6;
+
+const gridData = [
+  [0,1,0,0,0,0],
+  [0,0,0,1,1,1],
+  [0,1,0,0,0,0],
+  [0,0,0,1,1,0],
+  [1,1,0,0,0,0]
+];
+
+let order = 1;
+const userOrder = Array.from({length: rows}, () => Array(cols).fill(0));
+
+const grid = document.getElementById("grid");
+const cells = [];
+
+for (let i = 0; i < rows; i++) {
+  cells[i] = [];
+  for (let j = 0; j < cols; j++) {
+    const cell = document.createElement("div");
+    cell.className = "cell";
+
+    if (gridData[i][j] === 1) {
+      cell.classList.add("blocked");
+    } else {
+      cell.onclick = () => {
+        if (userOrder[i][j] === 0) {
+          userOrder[i][j] = order;
+          cell.innerText = order++;
+          cell.classList.add("visited");
+        }
+      };
+    }
+
+    grid.appendChild(cell);
+    cells[i][j] = cell;
+  }
+}
+
+const dx = [-1, 0, 1, 0];
+const dy = [0, 1, 0, -1];
+
+function getDFSOrder() {
+  const visited = Array.from({length: rows}, () => Array(cols).fill(false));
+  let result = [];
+
+  function dfs(x, y) {
+    visited[x][y] = true;
+    result.push([x, y]);
+
+    for (let d = 0; d < 4; d++) {
+      let nx = x + dx[d];
+      let ny = y + dy[d];
+
+      if (nx>=0 && nx<rows && ny>=0 && ny<cols && !visited[nx][ny] && gridData[nx][ny]===0) {
+        dfs(nx, ny);
+      }
+    }
+  }
+
+  for (let i=0;i<rows;i++){
+    for (let j=0;j<cols;j++){
+      if(gridData[i][j]===0){
+        dfs(i,j);
+        return result;
+      }
+    }
+  }
+
+  return result;
+}
+
+function checkDFS() {
+  const correct = getDFSOrder();
+  let ok = true;
+
+  // clear previous wrong marks
+  for (let i = 0; i < rows; i++) {
+    for (let j = 0; j < cols; j++) {
+      cells[i][j].classList.remove("wrong");
+    }
+  }
+
+  for (let i = 0; i < correct.length; i++) {
+    const [x, y] = correct[i];
+    if (userOrder[x][y] !== i + 1) {
+      ok = false;
+      cells[x][y].classList.add("wrong");
+    }
+  }
+
+  document.getElementById("result").innerText = ok ? "✅ Correct DFS order!" : "❌ Incorrect order (red cells are wrong).";
+}
+
+function resetGrid() {
+  order = 1;
+
+  for (let i = 0; i < rows; i++) {
+    for (let j = 0; j < cols; j++) {
+      userOrder[i][j] = 0;
+      if (gridData[i][j] === 0) {
+        cells[i][j].innerText = "";
+        cells[i][j].classList.remove("visited", "wrong");
+      }
+    }
+  }
+
+  document.getElementById("result").innerText = "";
+}
+</script>
+
+</body>
+</html>
+
+```
